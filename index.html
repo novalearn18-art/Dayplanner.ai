@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مَسار — مخطط يومك الذكي</title>
+<meta name="theme-color" content="#10131C">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink-900:#10131C; --ink-800:#1A2030; --ink-700:#242C40; --ink-650:#2B3450;
+  --line:#323B52;
+  --text-hi:#F6F1E4; --text-mid:#B9BFD1; --text-low:#6E7690;
+  --dawn:#F2A65A; --noon:#F7D774; --dusk:#E8745C; --night-ac:#6E8CF2;
+  --sky:#5FB0D9; --mint:#7FD9B6; --violet:#C9A6F8; --magenta:#F2588A;
+  --r-lg:26px; --r-md:16px; --r-sm:10px;
+  --shadow-1:0 18px 40px -14px rgba(0,0,0,.6);
+  --font-d:'Reem Kufi', sans-serif;
+  --font-b:'IBM Plex Sans Arabic', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--ink-900);
+  background-image: radial-gradient(circle at 20% -10%, rgba(242,166,90,.10), transparent 45%),
+                     radial-gradient(circle at 90% 110%, rgba(110,140,242,.12), transparent 45%);
+  color:var(--text-hi);
+  font-family:var(--font-b);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,textarea{font-family:inherit;}
+.app-shell{
+  display:flex; justify-content:center; align-items:center;
+  min-height:100vh; padding:24px;
+}
+.phone{
+  width:100%; max-width:430px; height:min(880px,calc(100vh - 0px));
+  background:var(--ink-800);
+  border-radius:32px;
+  box-shadow:var(--shadow-1);
+  border:1px solid var(--line);
+  overflow:hidden;
+  display:flex; flex-direction:column;
+  position:relative;
+}
+@media (max-width:560px){
+  .app-shell{padding:0;}
+  .phone{height:100vh; border-radius:0; border:none; max-width:none;}
+}
+/* ---------- header / arc ---------- */
+.app-header{
+  flex:0 0 auto;
+  padding:22px 24px 6px;
+  text-align:center;
+}
+.brand{
+  font-family:var(--font-d); font-size:15px; letter-spacing:.5px;
+  color:var(--text-mid); margin-bottom:8px; opacity:.85;
+}
+.arc-wrap{position:relative; width:200px; height:104px; margin:0 auto;}
+.arc-wrap svg{width:100%; height:100%; overflow:visible;}
+.arc-track{fill:none; stroke:var(--ink-650); stroke-width:6; stroke-linecap:round;}
+.arc-fill{fill:none; stroke:url(#arcGrad); stroke-width:6; stroke-linecap:round;
+  transition: stroke-dashoffset .5s cubic-bezier(.4,0,.2,1);}
+.arc-marker{fill:var(--text-hi); stroke:var(--dawn); stroke-width:2;
+  transition: cx .5s cubic-bezier(.4,0,.2,1), cy .5s cubic-bezier(.4,0,.2,1);}
+.step-meta{margin-top:2px; font-size:13px; color:var(--text-low);}
+/* ---------- screen ---------- */
+.screen{
+  flex:1 1 auto; overflow-y:auto; padding:18px 24px 28px;
+  -webkit-overflow-scrolling:touch;
+}
+.screen::-webkit-scrollbar{width:6px;}
+.screen::-webkit-scrollbar-thumb{background:var(--ink-650); border-radius:3px;}
+.q-title{font-family:var(--font-d); font-weight:500; font-size:23px; line-height:1.5; margin:6px 0 4px;}
+.q-sub{font-size:13.5px; color:var(--text-mid); margin-bottom:18px;}
+.field{margin-bottom:16px;}
+.field label.flabel{display:block; font-size:13px; color:var(--text-mid); margin-bottom:6px;}
+input[type="text"], input[type="number"], input[type="time"], textarea{
+  width:100%; background:var(--ink-700); border:1px solid var(--line); color:var(--text-hi);
+  border-radius:var(--r-sm); padding:13px 14px; font-size:16px; outline:none;
+  transition:border-color .2s;
+}
+textarea{resize:vertical; min-height:80px; font-family:var(--font-b);}
+input::placeholder, textarea::placeholder{color:var(--text-low);}
+input:focus, textarea:focus{border-color:var(--dawn);}
+.err-msg{color:var(--dusk); font-size:12.5px; margin-top:6px; min-height:16px;}
+/* chips */
+.chips{display:flex; flex-wrap:wrap; gap:10px;}
+.chip{
+  background:var(--ink-700); border:1px solid var(--line); color:var(--text-hi);
+  padding:11px 16px; border-radius:999px; font-size:14.5px; cursor:pointer;
+  display:flex; align-items:center; gap:7px; transition:transform .15s, border-color .15s, background .15s;
+  user-select:none;
+}
+.chip:active{transform:scale(.96);}
+.chip.selected{border-color:var(--dawn); background:rgba(242,166,90,.14); font-weight:600;}
+.chip-emoji{font-size:16px;}
+/* range slider */
+.range-row{display:flex; align-items:center; gap:14px;}
+input[type=range]{
+  flex:1; -webkit-appearance:none; height:6px; border-radius:3px;
+  background:linear-gradient(90deg, var(--dawn), var(--line));
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:22px; height:22px; border-radius:50%;
+  background:var(--text-hi); border:3px solid var(--dawn); cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:22px; height:22px; border-radius:50%; background:var(--text-hi); border:3px solid var(--dawn); cursor:pointer;
+}
+.range-val{min-width:64px; text-align:center; font-weight:600; font-size:14.5px; background:var(--ink-700);
+  border-radius:var(--r-sm); padding:8px 6px; border:1px solid var(--line);}
+/* mini add-rows (appointments / custom block) */
+.add-row{background:var(--ink-700); border:1px solid var(--line); border-radius:var(--r-md); padding:14px; margin-top:6px;}
+.add-row .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.btn-mini{
+  margin-top:10px; width:100%; background:transparent; border:1px dashed var(--text-low); color:var(--text-mid);
+  border-radius:var(--r-sm); padding:10px; font-size:14px; cursor:pointer;
+}
+.btn-mini:active{transform:scale(.98);}
+.added-list{display:flex; flex-direction:column; gap:8px; margin-top:12px;}
+.added-item{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  background:var(--ink-700); border:1px solid var(--line); border-radius:var(--r-sm); padding:10px 12px; font-size:14px;
+}
+.added-item .x{color:var(--dusk); cursor:pointer; font-size:18px; line-height:1; padding:2px 6px;}
+/* buttons */
+.btn{
+  border:none; border-radius:var(--r-sm); padding:14px 20px; font-size:16px; font-weight:600;
+  cursor:pointer; transition:transform .12s, opacity .2s;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:linear-gradient(135deg, var(--dawn), var(--dusk)); color:#221207;}
+.btn-ghost{background:transparent; border:1px solid var(--line); color:var(--text-hi);}
+.btn[disabled]{opacity:.45; cursor:not-allowed; transform:none;}
+.btn-full{width:100%;}
+/* nav bar */
+.nav-bar{
+  flex:0 0 auto; display:flex; gap:12px; align-items:center; justify-content:space-between;
+  padding:14px 22px calc(16px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line); background:var(--ink-800);
+}
+.nav-bar .btn{flex:1;}
+/* welcome screen */
+.welcome{height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:10px 8px;}
+.welcome .logo{font-family:var(--font-d); font-size:42px; color:var(--text-hi); margin-bottom:6px;}
+.welcome .tagline{color:var(--text-mid); font-size:15px; max-width:280px; line-height:1.7; margin-bottom:28px;}
+.welcome .hint{font-size:12.5px; color:var(--text-low); margin-top:18px;}
+/* loading */
+.loading{height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; text-align:center;}
+.loading .msg{color:var(--text-mid); font-size:14.5px;}
+.spin-arc{width:64px; height:64px; border-radius:50%; border:4px solid var(--ink-650); border-top-color:var(--dawn);
+  animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+/* schedule */
+.sched-summary{
+  background:var(--ink-700); border:1px solid var(--line); border-radius:var(--r-md); padding:16px;
+  margin-bottom:16px; font-size:14px; color:var(--text-mid); line-height:1.8;
+}
+.sched-summary b{color:var(--text-hi);}
+.goal-pill{
+  display:inline-flex; align-items:center; gap:6px; background:rgba(242,166,90,.14); color:var(--dawn);
+  border-radius:999px; padding:6px 12px; font-size:13px; margin-top:8px; font-weight:600;
+}
+.note-banner{
+  background:rgba(232,116,92,.12); border:1px solid rgba(232,116,92,.4); color:#f3b8ab;
+  border-radius:var(--r-sm); padding:10px 12px; font-size:12.5px; margin-bottom:10px; line-height:1.6;
+}
+.timeline{display:flex; flex-direction:column; gap:10px;}
+.tl-item{
+  display:flex; gap:12px; align-items:stretch; background:var(--ink-700); border-radius:var(--r-md);
+  border:1px solid var(--line); padding:12px 14px; opacity:0; transform:translateY(8px);
+  animation:riseIn .4s ease forwards;
+}
+@keyframes riseIn{to{opacity:1; transform:translateY(0);}}
+.tl-bar{width:5px; border-radius:4px; flex:0 0 auto;}
+.tl-body{flex:1; min-width:0;}
+.tl-top{display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.tl-title{font-weight:600; font-size:15px; display:flex; align-items:center; gap:7px;}
+.tl-time{font-size:13px; color:var(--text-mid); margin-top:3px; direction:ltr; display:inline-block;}
+.tl-actions{display:flex; gap:6px; flex:0 0 auto;}
+.icon-btn{
+  background:transparent; border:none; color:var(--text-low); cursor:pointer; font-size:15px; padding:4px;
+  border-radius:6px;
+}
+.icon-btn:hover{color:var(--text-hi);}
+.edit-form{margin-top:10px; display:flex; flex-direction:column; gap:8px;}
+.edit-form .grid2{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+.edit-form input[type=text]{font-size:14px; padding:9px 10px;}
+.edit-form input[type=time]{font-size:14px; padding:9px 10px;}
+.edit-actions{display:flex; gap:8px; margin-top:4px;}
+.edit-actions .btn{padding:9px 12px; font-size:13.5px;}
+.sched-actions{display:flex; gap:10px; margin-top:18px;}
+.sched-actions .btn{flex:1; font-size:14px; padding:12px;}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001s !important; transition-duration:.001s !important;}
+}
+/* slide transitions */
+.slide-fwd-out{animation:slideFwdOut .22s ease forwards;}
+.slide-fwd-in{animation:slideFwdIn .26s ease forwards;}
+.slide-back-out{animation:slideBackOut .22s ease forwards;}
+.slide-back-in{animation:slideBackIn .26s ease forwards;}
+@keyframes slideFwdOut{to{opacity:0; transform:translateX(-18px);}}
+@keyframes slideFwdIn{from{opacity:0; transform:translateX(18px);} to{opacity:1; transform:translateX(0);}}
+@keyframes slideBackOut{to{opacity:0; transform:translateX(18px);}}
+@keyframes slideBackIn{from{opacity:0; transform:translateX(-18px);} to{opacity:1; transform:translateX(0);}}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="phone">
+    <div class="app-header" id="appHeader">
+      <div class="brand">مَسار</div>
+      <div class="arc-wrap">
+        <svg viewBox="0 0 200 104">
+          <defs>
+            <linearGradient id="arcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F2A65A"/>
+              <stop offset="38%" stop-color="#F7D774"/>
+              <stop offset="68%" stop-color="#E8745C"/>
+              <stop offset="100%" stop-color="#6E8CF2"/>
+            </linearGradient>
+          </defs>
+          <path class="arc-track" d="M10,94 A90,90 0 0 1 190,94"/>
+          <path id="arcFill" class="arc-fill" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" d="M10,94 A90,90 0 0 1 190,94"/>
+          <circle id="arcMarker" class="arc-marker" r="7" cx="10" cy="94"/>
+        </svg>
+      </div>
+      <div class="step-meta" id="stepMeta"></div>
+    </div>
+
+    <main class="screen" id="screen"></main>
+
+    <footer class="nav-bar" id="navBar">
+      <button class="btn btn-ghost" id="btnPrev">السابق</button>
+      <button class="btn btn-primary" id="btnNext">التالي</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ====================== DATA ====================== */
+const TOTAL = 16;
+const QUESTIONS = [
+  {key:'name',        title:'ما اسمك؟',                                   sub:'سيساعدنا هذا في تخصيص جدولك والتحدث معك بأسلوب أقرب.'},
+  {key:'age',         title:'كم عمرك؟',                                   sub:''},
+  {key:'status',      title:'ما هي حالتك الحالية؟',                       sub:''},
+  {key:'wake',        title:'في أي ساعة تستيقظ عادة؟',                    sub:''},
+  {key:'sleep',       title:'في أي ساعة تنام عادة؟',                      sub:''},
+  {key:'studyHours',  title:'كم ساعة تريد أن تدرس يوميًا؟',                sub:''},
+  {key:'workHours',   title:'كم ساعة تعمل يوميًا؟',                       sub:'أدخل 0 إذا لا تعمل حاليًا.'},
+  {key:'workMode',    title:'كيف تصف أوقات عملك؟',                        sub:''},
+  {key:'prayer',      title:'كيف تريد إدخال أوقات الصلاة؟',                sub:''},
+  {key:'breakMin',    title:'كم دقيقة راحة تريد بعد كل جلسة دراسة؟',       sub:''},
+  {key:'sessionMin',  title:'ما مدة جلسة الدراسة الواحدة؟',                sub:''},
+  {key:'sport',       title:'هل تريد وقتًا مخصصًا للرياضة؟',               sub:''},
+  {key:'reading',     title:'هل تريد وقتًا مخصصًا للقراءة؟',               sub:''},
+  {key:'hobbies',     title:'هل تريد وقتًا مخصصًا للهوايات؟',              sub:''},
+  {key:'appointments',title:'هل لديك مواعيد ثابتة يوميًا؟',                sub:'مثل اجتماع عمل أو محاضرة في وقت محدد.'},
+  {key:'goal',        title:'ما أهم هدف تريد تحقيقه؟',                     sub:'سنذكّرك به في أعلى جدولك.'},
+];
+const COLORS = {
+  prayer:'#F7D774', work:'#5FB0D9', study:'#F2A65A', break:'#6E7690',
+  sport:'#7FD9B6', reading:'#C9A6F8', hobby:'#E8745C', appointment:'#F2588A',
+  free:'#4A5268', custom:'#B9BFD1'
+};
+const ICONS = {
+  prayer:'🕊️', work:'💼', study:'📚', break:'☕', sport:'🏃', reading:'📖',
+  hobby:'🎨', appointment:'📌', free:'🌿', custom:'✨'
+};
+
+/* ====================== STATE ====================== */
+const state = {
+  mode:'welcome', // welcome | question | loading | schedule
+  qIndex:0,
+  answers:{
+    name:'', age:'', status:'', statusOther:'',
+    wake:'07:00', sleep:'23:30',
+    studyHours:3, workHours:0,
+    workMode:'', workStart:'09:00', workEnd:'17:00',
+    prayerMode:'', prayerManual:{fajr:'04:30',dhuhr:'12:15',asr:'15:45',maghrib:'18:30',isha:'20:00'},
+    breakMin:10, sessionMin:45,
+    sport:{enabled:null, duration:30},
+    reading:{enabled:null, duration:30},
+    hobbies:{enabled:null, duration:30},
+    appointments:[],
+    goal:''
+  },
+  prayerResolved:null,
+  prayerFallbackUsed:false,
+  schedule:{blocks:[], notes:[]},
+  editingId:null,
+  addingNew:false,
+  reenterFromSchedule:false
+};
+
+/* ====================== UTIL ====================== */
+function parseHM(str){ if(!str) return 0; const p=str.split(':'); return (+p[0])*60+(+p[1]); }
+function fmt24(min){ const m=((min%1440)+1440)%1440; const h=Math.floor(m/60), mm=m%60;
+  return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
+function fmt12(min){ const m=((min%1440)+1440)%1440; let h=Math.floor(m/60); const mm=m%60;
+  const period = h<12?'ص':'م'; let h12=h%12; if(h12===0) h12=12;
+  return h12+':'+String(mm).padStart(2,'0')+' '+period; }
+let blockIdSeq=1;
+function uid(){ return blockIdSeq++; }
+
+/* ====================== DOM REFS ====================== */
+const screenEl = document.getElementById('screen');
+const stepMetaEl = document.getElementById('stepMeta');
+const arcFill = document.getElementById('arcFill');
+const arcMarker = document.getElementById('arcMarker');
+const btnPrev = document.getElementById('btnPrev');
+const btnNext = document.getElementById('btnNext');
+
+/* ====================== ARC ====================== */
+function updateArc(progress){
+  const t = Math.max(0, Math.min(1, progress));
+  arcFill.setAttribute('stroke-dashoffset', String(100 - t*100));
+  const angleDeg = 180 - 180*t;
+  const rad = angleDeg*Math.PI/180;
+  const cx = 100 + 90*Math.cos(rad);
+  const cy = 94 - 90*Math.sin(rad);
+  arcMarker.setAttribute('cx', cx.toFixed(2));
+  arcMarker.setAttribute('cy', cy.toFixed(2));
+}
+
+/* ====================== NAV ====================== */
+const navBarEl = document.getElementById('navBar');
+function setNav(prevLabel, nextLabel, prevVisible, nextVisible){
+  btnPrev.textContent = prevLabel;
+  btnNext.textContent = nextLabel;
+  btnPrev.style.visibility = prevVisible ? 'visible':'hidden';
+  btnNext.style.visibility = nextVisible ? 'visible':'hidden';
+  navBarEl.style.display = (prevVisible || nextVisible) ? 'flex' : 'none';
+}
+
+/* ====================== CHIP HELPERS ====================== */
+function chip(value, label, emoji, selected){
+  return '<div class="chip'+(selected?' selected':'')+'" data-value="'+value+'">'+
+    (emoji?'<span class="chip-emoji">'+emoji+'</span>':'')+'<span>'+label+'</span></div>';
+}
+
+/* ====================== RENDER: WELCOME ====================== */
+function renderWelcome(){
+  updateArc(0);
+  stepMetaEl.textContent = 'لنبدأ رحلة تنظيم يومك';
+  screenEl.innerHTML =
+    '<div class="welcome">'+
+      '<div class="logo">مَسار</div>'+
+      '<div class="tagline">مساعدك الشخصي الذي يرسم لك مسار يومك خطوة بخطوة: دراستك، عملك، صلاتك، راحتك، وأهدافك — في جدول واحد متوازن.</div>'+
+      '<button class="btn btn-primary" id="startBtn" style="padding:15px 38px;">ابدأ</button>'+
+      '<div class="hint">١٦ سؤالًا سريعًا، ثم جدولك جاهز ✨</div>'+
+    '</div>';
+  document.getElementById('startBtn').onclick = ()=>{ goQuestion(0,1); };
+  setNav('','',false,false);
+}
+
+/* ====================== RENDER: QUESTION ====================== */
+function renderQuestion(idx){
+  const q = QUESTIONS[idx];
+  const a = state.answers;
+  updateArc(idx/(TOTAL-1));
+  stepMetaEl.textContent = 'السؤال '+(idx+1)+' من '+TOTAL;
+
+  let body = '<div class="q-title">'+q.title+'</div>';
+  if(q.sub) body += '<div class="q-sub">'+q.sub+'</div>'; else body += '<div style="height:14px"></div>';
+
+  switch(q.key){
+    case 'name':
+      body += '<div class="field"><input type="text" id="inp" placeholder="اكتب اسمك هنا" value="'+escapeAttr(a.name)+'"></div>';
+      break;
+    case 'age':
+      body += '<div class="field"><input type="number" id="inp" min="5" max="100" placeholder="مثال: 21" value="'+(a.age||'')+'"></div>';
+      break;
+    case 'status':{
+      const opts = [
+        ['تلميذ','🎒'],['طالب جامعي','🎓'],['موظف','💼'],
+        ['أعمل وأدرس','⚡'],['لا أدرس ولا أعمل','🌿'],['خيار آخر','✏️']
+      ];
+      body += '<div class="chips" id="chipsGroup">'+
+        opts.map(o=>chip(o[0],o[0],o[1], a.status===o[0])).join('')+'</div>';
+      if(a.status==='خيار آخر'){
+        body += '<div class="field" style="margin-top:14px;"><input type="text" id="inpOther" placeholder="اكتب حالتك" value="'+escapeAttr(a.statusOther)+'"></div>';
+      }
+      break;}
+    case 'wake':
+      body += '<div class="field"><input type="time" id="inp" value="'+a.wake+'"></div>';
+      break;
+    case 'sleep':
+      body += '<div class="field"><input type="time" id="inp" value="'+a.sleep+'"></div>';
+      break;
+    case 'studyHours':
+      body += rangeRow('inp', 0, 12, 0.5, a.studyHours, v=>v+' ساعة');
+      break;
+    case 'workHours':
+      body += rangeRow('inp', 0, 14, 0.5, a.workHours, v=>v+' ساعة');
+      break;
+    case 'workMode':{
+      const opts=[['fixed','ثابتة','⏱️'],['flexible','متغيرة','🔄'],['none','لا أوقات عمل','🌙']];
+      body += '<div class="chips" id="chipsGroup">'+opts.map(o=>chip(o[0],o[1],o[2], a.workMode===o[0])).join('')+'</div>';
+      if(a.workMode==='fixed'){
+        body += '<div class="add-row" style="margin-top:14px;"><div class="grid2">'+
+          '<div><label class="flabel">من</label><input type="time" id="inpWS" value="'+a.workStart+'"></div>'+
+          '<div><label class="flabel">إلى</label><input type="time" id="inpWE" value="'+a.workEnd+'"></div>'+
+          '</div></div>';
+      }
+      break;}
+    case 'prayer':{
+      const opts=[['manual','إدخال يدوي','✍️'],['location','حسب موقعي','📍']];
+      body += '<div class="chips" id="chipsGroup">'+opts.map(o=>chip(o[0],o[1],o[2], a.prayerMode===o[0])).join('')+'</div>';
+      if(a.prayerMode==='manual'){
+        const pm=a.prayerManual;
+        body += '<div class="add-row" style="margin-top:14px;"><div class="grid2">'+
+          '<div><label class="flab
